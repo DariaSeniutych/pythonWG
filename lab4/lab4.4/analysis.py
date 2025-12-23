@@ -96,7 +96,45 @@ ffp_stats = df.groupby('FFP')['REVENUE_AMOUNT'].agg(['count', 'mean'])
 ffp_stats.index = ['Не в FFP', 'В FFP']
 print("\n по программе лояльности (FFP):")
 print(ffp_stats)
+plt.figure()
+pax_revenue = df.groupby('PAX_TYPE')['REVENUE_AMOUNT'].mean().sort_values(ascending=False)
+sns.barplot(x=pax_revenue.values, y=pax_revenue.index, palette="muted")
+plt.title("Средняя выручка по типу пассажира")
+plt.xlabel("Средняя сумма (руб.)")
+plt.tight_layout()
+plt.savefig("4_pax_type_revenue.png")
+print(" сохранён график: 4_pax_type_revenue.png")
+# Анализ по типу пассажира с подписями
+print("\nПо типу пассажира:")
+pax_stats = df.groupby('PAX_TYPE')['REVENUE_AMOUNT'].agg(['count', 'mean', 'sum'])
+print(pax_stats)
 
+# Сопоставление кодов с читаемыми названиями
+pax_labels = {
+    'ADT': 'Взрослые',
+    'CHD': 'Дети',
+    'INF': 'Младенцы',
+    'YTH': 'Подростки',
+    'STU': 'Студенты'
+    # добавьте другие, если они есть у вас
+}
+
+# Подготовка данных для графика
+pax_revenue = df.groupby('PAX_TYPE')['REVENUE_AMOUNT'].mean()
+pax_revenue = pax_revenue.sort_values(ascending=False)
+
+# Замена кодов на подписи (сохраняем порядок)
+labels = [pax_labels.get(code, code) for code in pax_revenue.index]
+
+# Построение графика
+plt.figure()
+sns.barplot(x=pax_revenue.values, y=labels, palette="muted")
+plt.title("Средняя выручка по типу пассажира")
+plt.xlabel("Средняя сумма (руб.)")
+plt.tight_layout()
+plt.savefig("4_pax_type_revenue.png")
+print(" сохранён график: 4_pax_type_revenue.png")
+plt.close()
 # 5 способ оплаты
 
 print("5 способ оплаты (FOP_TYPE_CODE)")
@@ -113,9 +151,64 @@ sns.barplot(data=fop_stats.reset_index(), x='avg_revenue', y='FOP_TYPE_CODE', pa
 plt.title("Средняя сумма продажи по способу оплаты")
 plt.xlabel("Средняя сумма (руб.)")
 plt.tight_layout()
-plt.savefig("5_fop_analysis.png")
-print(" сохранён график: 5_fop_analysis.png")
 
+# 5 способ оплаты (FOP_TYPE_CODE)
+# 5 способ оплаты (FOP_TYPE_CODE) — с понятными названиями
+
+print("5 способ оплаты (FOP_TYPE_CODE)")
+
+# --- Шаг 1: Сопоставление кодов с читаемыми названиями ---
+fop_mapping = {
+    'CA': 'Наличные',
+    'CA.IN': 'Наличные (Иногородние)',
+    'CA.EX': 'Наличные (Иностранцы)',
+    'CC': 'Кредитная карта',
+    'DC': 'Дебетовая карта',
+    'AI': 'Агентство (безналичный)',
+    'IN': 'Интернет-платеж',
+    'BN': 'Банковский перевод',
+    'MP': 'Мобильный платёж',
+    'PP': 'PayPal',
+    'AH': 'Агентство (наличные)',
+    'FS': 'Финансовый сервис',
+    'EX': 'Экспресс-оплата',
+    'MC': 'Мультикарта',
+    'DP': 'Депозит',
+    'LS': 'Лизинг',
+    # Добавьте другие, если знаете их значение
+}
+
+# --- Шаг 2: Применяем маппинг к данным ---
+df['FOP_NAME'] = df['FOP_TYPE_CODE'].map(fop_mapping).fillna('Прочие')
+
+# --- Шаг 3: Агрегация по новому полю FOP_NAME ---
+fop_stats = df.groupby('FOP_NAME').agg(
+    count=('REVENUE_AMOUNT', 'size'),
+    avg_revenue=('REVENUE_AMOUNT', 'mean')
+).reset_index().sort_values('count', ascending=False)
+
+# --- Шаг 4: Берём ТОП-10 по количеству ---
+top_10 = fop_stats.head(10).copy()
+
+# --- Шаг 5: Построение графика ---
+plt.figure(figsize=(12, 7))
+bars = plt.barh(top_10['FOP_NAME'], top_10['count'], color='steelblue', edgecolor='black', linewidth=1)
+
+plt.title("Топ-10 способов оплаты по количеству билетов", fontsize=16, fontweight='bold')
+plt.xlabel("Количество билетов", fontsize=14)
+plt.ylabel("Способ оплаты", fontsize=14)
+plt.grid(axis='x', linestyle='--', alpha=0.7)
+
+# Добавляем значения на бары
+for bar in bars:
+    width = bar.get_width()
+    plt.text(width + 100, bar.get_y() + bar.get_height()/2,
+             f"{int(width):,}", va='center', ha='left', fontsize=11, color='black')
+
+plt.tight_layout()
+plt.savefig("5_fop_top_count_named.png")
+print(" сохранён график: 5_fop_top_count_named.png")
+plt.close()
 # 6 прогноз
 
 print("6 упрощённый прогноз (линейный тренд по месяцам)")
@@ -138,6 +231,17 @@ future_dates = pd.date_range(last_date + pd.offsets.MonthBegin(), periods=3, fre
 future_days = (future_dates - monthly_trend['YEAR_MONTH'].min()).days
 
 forecast = model.predict(future_days.values.reshape(-1, 1))
+
+plt.figure(figsize=(10, 6))
+plt.plot(monthly_trend['YEAR_MONTH'], monthly_trend['tickets'], label='История', marker='o')
+plt.plot(future_dates, forecast, label='Прогноз', marker='o', linestyle='--', color='red')
+plt.title("Прогноз количества билетов на 3 месяца вперёд")
+plt.xlabel("Месяц")
+plt.ylabel("Количество билетов")
+plt.legend()
+plt.tight_layout()
+plt.savefig("6_forecast.png")
+print(" сохранён график: 6_forecast.png")
 
 print("Прогноз количества билетов на ближайшие 3 месяца:")
 for i, date in enumerate(future_dates):
