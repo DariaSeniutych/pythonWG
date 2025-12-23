@@ -65,13 +65,20 @@ ax.add_patch(patches.Ellipse((0.8, -2.2), arm_leg_width, arm_leg_height, angle=-
 # тело морковки
 carrot_color = "#ff6600"
 carrot_outline = "#cc5200"
-ax.add_patch(patches.Ellipse((0, -3.2), 0.8, 1.0, facecolor=carrot_color, edgecolor=carrot_outline, linewidth=4))
+ax.add_patch(patches.Ellipse((-3.0, -0.6), 0.8, 3.0, facecolor=carrot_color, edgecolor=carrot_outline, linewidth=4))
+
+stem_color = "#2ecc71"
+
+ax.add_patch(patches.Ellipse((-3.0, 1.2), 0.4, 0.2, facecolor=stem_color, edgecolor='none'))
+ax.add_patch(patches.Ellipse((-3.1, 1.5), 0.3, 1.2, angle=20, facecolor=stem_color, edgecolor='none'))
+ax.add_patch(patches.Ellipse((-2.9, 1.5), 0.3, 1.2, angle=-20, facecolor=stem_color, edgecolor='none'))
+ax.add_patch(patches.Ellipse((-3.0, 1.8), 0.2, 0.6, facecolor=stem_color, edgecolor='none'))
 
 # зелёная ботва
-stem_color = "#2ecc71"
-ax.add_patch(patches.Ellipse((0, -2.8), 0.4, 0.3, facecolor=stem_color, edgecolor='none'))
-ax.add_patch(patches.Ellipse((-0.15, -2.6), 0.2, 0.4, angle=30, facecolor=stem_color, edgecolor='none'))
-ax.add_patch(patches.Ellipse((0.15, -2.6), 0.2, 0.4, angle=-30, facecolor=stem_color, edgecolor='none'))
+# stem_color = "#2ecc71"
+# ax.add_patch(patches.Ellipse((-3.03, 0.8), 0.4, 0.3, facecolor=stem_color, edgecolor='none'))
+# ax.add_patch(patches.Ellipse((-3.15, 0.6), 0.2, 0.4, angle=30, facecolor=stem_color, edgecolor='none'))
+# ax.add_patch(patches.Ellipse((3.15, 0.6), 0.2, 0.4, angle=-30, facecolor=stem_color, edgecolor='none'))
 
 # настройка области
 plt.xlim(-4, 4)
